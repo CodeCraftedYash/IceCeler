@@ -110,8 +110,8 @@ createdAt DateTime @default(now())
 updatedAt DateTime @updatedAt
 
 product Product @relation(fields: [productId], references: [id])
-orderItem OrderItem[]
-cartItem CartItem[]
+orderItems OrderItem[]
+cartItems CartItem[]
 @@unique([productId,volume,volumeUnit])
 }
 
