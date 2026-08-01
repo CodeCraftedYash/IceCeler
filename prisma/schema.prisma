@@ -17,11 +17,39 @@ enum Status {
   INACTIVE
 }
 
+enum Category {
+  CHOCOLATE
+  VANILLA
+  BUTTERSCOTCH
+}
+
+enum OrderStatus {
+  SUCCESSFUL
+  FAILED
+  ONGOING
+}
+
+enum PaymentStatus {
+  SUCCESSFUL
+  FAILED
+}
+
+enum PaymentMethod {
+  ONLINE 
+  CASH_ON_DELIVERY
+}
+
+enum VolumeUnit {
+  ML
+  L
+}
+
 model User {
   id String @id @default(uuid())
   userName String 
   email String @unique
   mobNo String @unique 
+  addresses Address[]
   passwordHash String 
   status Status @default(ACTIVE)
   userRole UserRole @default(USER)
@@ -29,6 +57,8 @@ model User {
   updatedAt DateTime @updatedAt
 
   sessions Session[]
+  cart Cart?
+  orders Order[]
 }
 
 model Session {
@@ -40,4 +70,133 @@ model Session {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Product {
+id String @default(uuid()) @id
+name String
+description String
+category Category
+isFeatured Boolean @default(false)
+isActive Boolean @default(true)
+createdAt DateTime @default(now())
+updatedAt DateTime @updatedAt
+
+productImages ProductImage[]
+productVariants ProductVariant[]
+}
+
+model ProductImage {
+id  String @id @default(uuid())
+productId String
+url String
+isPrimary Boolean @default(false)
+displayOrder Int
+createdAt DateTime @default(now())
+product Product @relation(fields: [productId], references: [id])
+@@unique([productId, displayOrder])
+}
+
+model ProductVariant {
+id String @id @default(uuid())
+productId String
+volume Int
+volumeUnit VolumeUnit 
+price Decimal @db.Decimal(10, 2) 
+stock Int
+sku String @unique
+isActive Boolean @default(true)
+createdAt DateTime @default(now())
+updatedAt DateTime @updatedAt
+
+product Product @relation(fields: [productId], references: [id])
+orderItem OrderItem[]
+cartItem CartItem[]
+@@unique([productId,volume,volumeUnit])
+}
+
+model Address {
+id String @id @default(uuid())
+userId String
+fullName String
+phone String
+addressLine1 String
+addressLine2 String?
+city String
+state String
+postalCode String 
+country String 
+isDefault Boolean
+user User @relation( fields: [userId], references: [id])
+orders Order[]
+}
+
+model Order {
+id String @id @default(uuid())
+userId String
+addressId String
+status OrderStatus
+paymentStatus PaymentStatus
+paymentMethod PaymentMethod
+totalAmount Decimal @db.Decimal(10, 2)
+createdAt DateTime @default(now())
+updatedAt DateTime @updatedAt
+
+user User @relation(fields: [userId], references: [id])
+orderItems OrderItem[]
+payment Payment?
+address Address @relation(fields: [addressId],references: [id],onDelete: Cascade)
+}
+
+model OrderItem {
+id String @id @default(uuid())
+orderId String
+variantId String
+productName String
+variantName String
+price Decimal @db.Decimal(10, 2)
+quantity Int
+imageUrl String
+subtotal Decimal @db.Decimal(10, 2)
+createdAt DateTime @default(now())
+updatedAt DateTime @updatedAt
+
+order Order @relation(fields: [orderId], references: [id], onDelete: Cascade) 
+productVariant ProductVariant @relation(fields: [variantId], references: [id])
+}
+
+model Payment {
+id String @id @default(uuid())
+orderId String @unique
+method PaymentMethod
+status PaymentStatus 
+transactionId String?
+amount Decimal @db.Decimal(10, 2)
+paidAt DateTime? 
+createdAt DateTime @default(now())
+updatedAt DateTime @updatedAt
+order Order @relation(fields: [orderId], references: [id])
+}
+
+model Cart {
+id String @id @default(uuid())
+userId String @unique
+cartItems CartItem[]
+createdAt DateTime @default(now())
+updatedAt DateTime @updatedAt
+
+user User @relation(fields: [userId], references: [id], onDelete:Cascade)
+}
+
+model CartItem {
+  id String @id @default(uuid())
+  cartId String 
+  productVariantId String 
+  quantity Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cart Cart @relation(fields: [cartId], references: [id],onDelete: Cascade)
+  productVariant ProductVariant @relation(fields: [productVariantId], references: [id])
+  @@unique([cartId,productVariantId])
 }
