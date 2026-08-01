@@ -24,13 +24,17 @@ enum Category {
 }
 
 enum OrderStatus {
-  SUCCESSFUL
-  FAILED
-  ONGOING
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
 }
 
 enum PaymentStatus {
   SUCCESSFUL
+  PENDING
   FAILED
 }
 
@@ -145,7 +149,7 @@ updatedAt DateTime @updatedAt
 user User @relation(fields: [userId], references: [id])
 orderItems OrderItem[]
 payment Payment?
-address Address @relation(fields: [addressId],references: [id],onDelete: Cascade)
+address Address @relation(fields: [addressId],references: [id])
 }
 
 model OrderItem {
