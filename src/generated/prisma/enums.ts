@@ -23,3 +23,49 @@ export const Status = {
 } as const
 
 export type Status = (typeof Status)[keyof typeof Status]
+
+
+export const Category = {
+  CHOCOLATE: 'CHOCOLATE',
+  VANILLA: 'VANILLA',
+  BUTTERSCOTCH: 'BUTTERSCOTCH'
+} as const
+
+export type Category = (typeof Category)[keyof typeof Category]
+
+
+export const OrderStatus = {
+  PENDING: 'PENDING',
+  CONFIRMED: 'CONFIRMED',
+  PROCESSING: 'PROCESSING',
+  SHIPPED: 'SHIPPED',
+  DELIVERED: 'DELIVERED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus]
+
+
+export const PaymentStatus = {
+  SUCCESSFUL: 'SUCCESSFUL',
+  PENDING: 'PENDING',
+  FAILED: 'FAILED'
+} as const
+
+export type PaymentStatus = (typeof PaymentStatus)[keyof typeof PaymentStatus]
+
+
+export const PaymentMethod = {
+  ONLINE: 'ONLINE',
+  CASH_ON_DELIVERY: 'CASH_ON_DELIVERY'
+} as const
+
+export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod]
+
+
+export const VolumeUnit = {
+  ML: 'ML',
+  L: 'L'
+} as const
+
+export type VolumeUnit = (typeof VolumeUnit)[keyof typeof VolumeUnit]
