@@ -1,5 +1,5 @@
 import { Prisma, User } from "../generated/prisma/client";
-import { PrismaClient } from "../generated/prisma/client";
+import {type PrismaClient } from "../generated/prisma/client";
 
 export class UserRepository {
   constructor(private readonly db: PrismaClient) {}
@@ -39,10 +39,7 @@ export class UserRepository {
   }
 
   //update user
-  async update(
-    id: string,
-    data: Prisma.UserUpdateInput,
-  ): Promise<User> {
+  async update(id: string, data: Prisma.UserUpdateInput): Promise<User> {
     return this.db.user.update({
       where: {
         id,
@@ -60,4 +57,28 @@ export class UserRepository {
     });
   }
 
+  //get all users
+  async findMany(
+    skip: number = 0,
+    limit?: number,
+  ): Promise<Omit<User, "passwordHash">[]> {
+    return this.db.user.findMany({
+      ...(limit !== undefined && { take: limit }),
+      skip,
+      orderBy: {
+        createdAt: "desc",
+      },
+      select: {
+        id: true,
+        userName: true,
+        email: true,
+        mobNo: true,
+        passwordHash: true,
+        status: true,
+        userRole: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+  }
 }
